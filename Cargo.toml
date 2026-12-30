@@ -1,6 +1,6 @@
 [package]
 name = "stop-words"
-version = "0.10.1"
+version = "0.10.2"
 authors = ["Chris McComb <ccmcc2012@gmail.com>"]
 description = "Common stop words in many languages"
 edition = "2021"
@@ -14,14 +14,14 @@ categories = ["text-processing", "internationalization", "localization"]
 
 [features]
 default = ["iso"]
-iso = []
+iso = ["dep:serde_json"]
 nltk = []
 constructed = []
 unimplemented = []
 all = ["iso", "nltk", "constructed"]
 
 [build-dependencies]
-serde_json = { version = "1" }
+serde_json = { version = "1", optional = true }
 
 [dependencies]
 

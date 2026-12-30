@@ -4,6 +4,12 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+## [0.10.2]
+
+### Changed
+
+- Compile the `serde_json` build dependency only when the `iso` feature is enabled.
+
 ## [0.10.1] - 2026-09-19
 
 ### Added
@@ -31,5 +37,6 @@ All notable changes to this project will be documented in this file.
 - Preserved the published ISO/NLTK lists and NLTK precedence when both sources are enabled.
 - Fictional constructed-language lists are documented as experimental and retain their original provenance.
 
-[Unreleased]: https://github.com/cmccomb/rust-stop-words/compare/v0.10.1...HEAD
+[Unreleased]: https://github.com/cmccomb/rust-stop-words/compare/v0.10.2...HEAD
+[0.10.2]: https://github.com/cmccomb/rust-stop-words/compare/v0.10.1...v0.10.2
 [0.10.1]: https://github.com/cmccomb/rust-stop-words/compare/v0.10.0...v0.10.1

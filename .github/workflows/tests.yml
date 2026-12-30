@@ -42,6 +42,15 @@ jobs:
     runs-on: ubuntu-latest
     steps:
     - uses: actions/checkout@v7
+    - name: Check build dependencies without ISO
+      shell: bash
+      run: |
+        tree=$(cargo tree --no-default-features --features nltk,constructed --edges build --prefix none)
+        if [[ "$tree" == *$'\n'* ]]; then
+          echo "Expected no build dependencies with only nltk and constructed enabled."
+          printf '%s\n' "$tree"
+          exit 1
+        fi
     - name: Check formatting
       run: cargo fmt --all -- --check
     - name: Run Clippy
