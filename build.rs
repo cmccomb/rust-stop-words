@@ -37,7 +37,6 @@ fn main() {
     println!("cargo:rerun-if-changed=build.rs");
     println!("cargo:rerun-if-changed=src/nltk");
     println!("cargo:rerun-if-changed=src/constructed");
-    println!("cargo:rerun-if-changed=src/iso/stopwords-iso.json");
 
     let mut file_contents = String::new();
     let mut lookup_arms: Vec<String> = Vec::new();
@@ -45,7 +44,6 @@ fn main() {
 
     let nltk = std::env::var("CARGO_FEATURE_NLTK").is_ok();
     let constructed = std::env::var("CARGO_FEATURE_CONSTRUCTED").is_ok();
-    let iso = std::env::var("CARGO_FEATURE_ISO").is_ok();
 
     let mut languages: std::collections::BTreeMap<
         std::string::String,
@@ -110,7 +108,9 @@ fn main() {
         }
     }
 
-    if iso {
+    #[cfg(feature = "iso")]
+    {
+        println!("cargo:rerun-if-changed=src/iso/stopwords-iso.json");
         let json_data = std::fs::read_to_string("src/iso/stopwords-iso.json").unwrap();
         let parsed: std::collections::BTreeMap<
             std::string::String,
