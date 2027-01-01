@@ -67,6 +67,42 @@ fn available_languages_are_sorted_and_resolvable() {
         .all(|language| stop_words::lookup(language).is_some()));
 }
 
+#[test]
+fn available_languages_match_enabled_source_inventory() {
+    // Independent snapshots of src/iso/stopwords-iso.json keys, the language
+    // codes of the files under src/nltk (including hinglish), and the
+    // documented codes of the seven files under src/constructed.
+    // Keep these in sync when source data changes, not with build.rs or
+    // generated lookup arms: a language omitted from both must fail the test.
+    let iso = [
+        "af", "ar", "bg", "bn", "br", "ca", "cs", "da", "de", "el", "en", "eo", "es", "et", "eu",
+        "fa", "fi", "fr", "ga", "gl", "gu", "ha", "he", "hi", "hr", "hu", "hy", "id", "it", "ja",
+        "ko", "ku", "la", "lt", "lv", "mr", "ms", "nl", "no", "pl", "pt", "ro", "ru", "sk", "sl",
+        "so", "st", "sv", "sw", "th", "tl", "tr", "uk", "ur", "vi", "yo", "zh", "zu",
+    ];
+    let nltk = [
+        "ar", "az", "be", "bn", "ca", "da", "de", "el", "en", "es", "eu", "fi", "fr", "he",
+        "hinglish", "hu", "id", "it", "kk", "ne", "nl", "no", "pt", "ro", "ru", "sl", "sq", "sv",
+        "ta", "tg", "tr", "uz", "zh",
+    ];
+    let constructed = ["dot", "dov", "nav", "qya", "sjn", "tlh", "val"];
+
+    let mut expected = Vec::new();
+    if cfg!(feature = "iso") {
+        expected.extend(iso);
+    }
+    if cfg!(feature = "nltk") {
+        expected.extend(nltk);
+    }
+    if cfg!(feature = "constructed") {
+        expected.extend(constructed);
+    }
+    expected.sort_unstable();
+    expected.dedup();
+
+    assert_eq!(stop_words::available_languages(), expected.as_slice());
+}
+
 #[cfg(all(feature = "iso", feature = "nltk", feature = "constructed"))]
 #[test]
 fn all_language_sources_coexist() {
