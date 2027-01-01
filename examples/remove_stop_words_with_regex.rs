@@ -1,34 +1,26 @@
 // This example demonstrates removing stop words using regular expressions.
-// It is only built when ISO or NLTK stop words are available.
 #[cfg(any(feature = "nltk", feature = "iso"))]
 fn main() {
-    // Read in a file
-    let document = std::fs::read_to_string("examples/foreword.txt").expect("Cannot read file");
+    use std::collections::HashSet;
 
-    // Print the contents
+    let document = std::fs::read_to_string("examples/foreword.txt").expect("Cannot read file");
     println!("Original text:\n{}", document);
 
-    // Get the stopwords
-    let words = stop_words::lookup(stop_words::Language::English)
-        .expect("English data is enabled by the ISO or NLTK feature");
+    let english_stop_words: HashSet<_> = stop_words::lookup(stop_words::Language::English)
+        .expect("English data is enabled by the ISO or NLTK feature")
+        .iter()
+        .copied()
+        .collect();
 
-    // Remove punctuation and lowercase the text to make parsing easier
-    let lowercase_doc = document.to_ascii_lowercase();
-    let regex_for_punctuation = human_regex::one_or_more(human_regex::punctuation());
-    let text_without_punctuation = regex_for_punctuation
-        .to_regex()
-        .replace_all(&lowercase_doc, "");
-
-    // Make a regex to match stopwords with trailing spaces and punctuation
-    let regex_for_stop_words = human_regex::word_boundary()
-        + human_regex::exactly(1, human_regex::or(words))
-        + human_regex::word_boundary()
-        + human_regex::one_or_more(human_regex::whitespace());
-
-    // Remove stop words
-    let clean_text = regex_for_stop_words
-        .to_regex()
-        .replace_all(&text_without_punctuation, "");
+    // Treat punctuation as a separator while keeping apostrophes inside words.
+    let normalized = document.to_ascii_lowercase().replace('’', "'");
+    let token_pattern = human_regex::nonescaped_text(r"\w+(?:'\w+)*").to_regex();
+    let clean_text = token_pattern
+        .find_iter(&normalized)
+        .map(|token| token.as_str())
+        .filter(|word| !english_stop_words.contains(word))
+        .collect::<Vec<_>>()
+        .join(" ");
     println!("\nClean text:\n{}", clean_text);
 }
 

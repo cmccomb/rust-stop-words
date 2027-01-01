@@ -47,6 +47,31 @@ When both `iso` and `nltk` provide a language, the NLTK list takes precedence, p
 
 The crate continues to use the Rust 2021 edition.
 
+## Cargo dependency examples
+
+Choose an entry for your `Cargo.toml` under `[dependencies]`.
+
+**Stopwords ISO (default)**
+
+```toml
+stop-words = "0.10"
+```
+
+**NLTK only**
+
+```toml
+stop-words = { version = "0.10", default-features = false, features = ["nltk"] }
+```
+
+**Stopwords ISO and NLTK**
+
+```toml
+stop-words = { version = "0.10", features = ["nltk"] }
+```
+
+Adding `features = ["nltk"]` keeps the default `iso` feature enabled. To use NLTK only, set
+`default-features = false` and check whether another dependency enables `iso` through Cargo feature unification.
+
 ## Membership and customization
 
 The crate returns static slices without allocating. For repeated membership checks or domain-specific changes, collect the slice into the set type your application needs:
